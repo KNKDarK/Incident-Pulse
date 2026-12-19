@@ -1,0 +1,28 @@
+﻿import { Router } from "express";
+import {
+  getIncidents,
+  getStats,
+  getIncidentById,
+  createIncident,
+  updateIncident,
+  addTimelineUpdate,
+  deleteIncident,
+} from "../controllers/incidentController.js";
+import {
+  validate,
+  createIncidentSchema,
+  updateIncidentSchema,
+  timelineSchema,
+} from "../middleware/validate.js";
+
+const router = Router();
+
+router.get("/stats", getStats);
+router.get("/", getIncidents);
+router.get("/:id", getIncidentById);
+router.post("/", validate(createIncidentSchema), createIncident);
+router.patch("/:id", validate(updateIncidentSchema), updateIncident);
+router.post("/:id/timeline", validate(timelineSchema), addTimelineUpdate);
+router.delete("/:id", deleteIncident);
+
+export default router;
