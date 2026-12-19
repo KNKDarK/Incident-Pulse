@@ -71,7 +71,7 @@ describe('Dashboard', () => {
       ['Active P1', '2'],
       ['Resolved', '4'],
     ]) {
-      expect(within(screen.getByText(label).closest('.stat-card')).getByText(value))
+      expect(within(screen.getByText(label, { selector: '.stat-card .muted' }).closest('.stat-card')).getByText(value))
         .toBeInTheDocument()
     }
     expect(screen.getByText('Search latency')).toBeInTheDocument()

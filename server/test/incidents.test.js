@@ -8,7 +8,7 @@ import app from "../src/app.js";
 let mongo;
 
 before(async () => {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 30_000 } });
   await mongoose.connect(mongo.getUri());
 }, { timeout: 180_000 });
 
