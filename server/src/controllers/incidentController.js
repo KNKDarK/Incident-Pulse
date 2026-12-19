@@ -147,6 +147,9 @@ export const addTimelineUpdate = async (req, res, next) => {
           1,
           Math.round((resolvedAt - incident.createdAt) / 60000)
         );
+      } else {
+        incident.postmortem.resolvedAt = null;
+        incident.postmortem.durationMinutes = null;
       }
     }
 

@@ -3,12 +3,12 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import incidentRoutes from "./routes/incidents.js";
+import webhookRoutes from "./routes/webhooks.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
-
-dotenv.config();
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 app.use(
   cors({
@@ -22,15 +22,23 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/incidents", incidentRoutes);
+app.use("/api/webhooks", webhookRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
 
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-  })
-  .catch((err) => {
-    console.error("Failed to connect to MongoDB:", err.message);
-    process.exit(1);
-  });
+export default app;
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  dotenv.config();
+  const PORT = process.env.PORT || 5000;
+
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    })
+    .catch((err) => {
+      console.error("Failed to connect to MongoDB:", err.message);
+      process.exit(1);
+    });
+}
