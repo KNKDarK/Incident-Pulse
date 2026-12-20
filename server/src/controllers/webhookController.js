@@ -21,6 +21,9 @@ export const ingestAlertWebhook = async (req, res, next) => {
     if (!description || typeof description !== "string" || !description.trim()) {
       errors.push({ field: "description", message: "Description is required" });
     }
+    if (!["P1", "P2", "P3", "P4"].includes(severity)) {
+      errors.push({ field: "severity", message: "Severity must be one of P1, P2, P3, or P4" });
+    }
 
     if (errors.length > 0) {
       return res.status(400).json({ error: "Validation failed", details: errors });

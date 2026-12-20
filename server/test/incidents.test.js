@@ -158,3 +158,57 @@ test("malformed incident IDs and JSON requests return 400 errors", async () => {
   assert.equal(malformedJson.status, 400);
   assert.equal(typeof malformedJson.body.error, "string");
 });
+
+test("webhook ingest rejects invalid severity with field details", async () => {
+  process.env.WEBHOOK_SECRET = "test-webhook-secret";
+
+  const response = await request(app)
+    .post("/api/webhooks/alert")
+    .set("x-webhook-secret", "test-webhook-secret")
+    .send({
+      title: "Database connection outage",
+      service: "database",
+      description: "Database clients are unable to connect.",
+      severity: "P0",
+    });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error, "Validation failed");
+  assert.ok(response.body.details.some((detail) => detail.field === "severity"));
+});
+
+test("webhook ingest creates an incident with a valid alert", async () => {
+  process.env.WEBHOOK_SECRET = "test-webhook-secret";
+
+  const response = await request(app)
+    .post("/api/webhooks/alert")
+    .set("x-webhook-secret", "test-webhook-secret")
+    .send({
+      title: "Database connection outage",
+      service: "database",
+      description: "Database clients are unable to connect.",
+      severity: "P1",
+      source: "prometheus",
+    });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.incident.title, "Database connection outage");
+  assert.equal(response.body.incident.severity, "P1");
+  assert.equal(response.body.incident.owner, "webhook:prometheus");
+  assert.equal(response.body.incident.timeline[0].status, "Investigating");
+});
+
+test("webhook ingest rejects missing authentication", async () => {
+  process.env.WEBHOOK_SECRET = "test-webhook-secret";
+
+  const response = await request(app)
+    .post("/api/webhooks/alert")
+    .send({
+      title: "Database connection outage",
+      service: "database",
+      description: "Database clients are unable to connect.",
+    });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.error, "Invalid or missing webhook secret");
+});
