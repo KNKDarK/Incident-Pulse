@@ -36,16 +36,11 @@ Incident-Pulse/
 ├── client/
 │   ├── public/
 │   │   ├── favicon.svg
-│   │   └── icons.svg
 │   ├── src/
 │   │   ├── api/incidents.js
 │   │   ├── components/
 │   │   │   ├── Badges.jsx
 │   │   │   └── CreateIncidentModal.jsx
-│   │   ├── assets/
-│   │   │   ├── hero.png
-│   │   │   ├── react.svg
-│   │   │   └── vite.svg
 │   │   ├── pages/IncidentDetail.jsx
 │   │   ├── App.jsx
 │   │   ├── App.css
@@ -56,7 +51,6 @@ Incident-Pulse/
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
-│   ├── README.md
 │   └── vite.config.js
 ├── server/
 │   ├── src/
