@@ -8,7 +8,12 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    const details = Array.isArray(data?.details)
+      ? data.details.map(({ field, message }) => `${field}: ${message}`).join("; ")
+      : "";
+    throw new Error([data?.error || `Request failed (${res.status})`, details]
+      .filter(Boolean)
+      .join(": "));
   }
   return data;
 }
@@ -24,6 +29,11 @@ export const getStats = () => request("/incidents/stats");
 export const getIncidentById = (id) => request(`/incidents/${id}`);
 export const createIncident = (payload) =>
   request("/incidents", { method: "POST", body: JSON.stringify(payload) });
+export const importIncidents = (incidents) =>
+  request("/incidents/import", {
+    method: "POST",
+    body: JSON.stringify({ incidents }),
+  });
 export const updateIncident = (id, payload) =>
   request(`/incidents/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
 export const addTimelineUpdate = (id, payload) =>

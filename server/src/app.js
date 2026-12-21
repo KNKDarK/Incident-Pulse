@@ -17,6 +17,7 @@ app.use(
     origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   })
 );
+app.use("/api/incidents/import", express.json({ limit: "10mb" }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {

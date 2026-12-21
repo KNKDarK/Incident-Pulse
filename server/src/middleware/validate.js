@@ -8,6 +8,21 @@ export const createIncidentSchema = z.object({
   owner: z.string().trim().min(2, "Owner name is required"),
 });
 
+export const importIncidentsSchema = z.object({
+  incidents: z
+    .array(
+      createIncidentSchema.extend({
+        title: z.string().trim().min(5).max(200),
+        service: z.string().trim().min(2).max(100),
+        description: z.string().trim().min(10).max(5000),
+        owner: z.string().trim().min(2).max(100),
+        status: z.enum(["Investigating", "Identified", "Monitoring", "Resolved"]).optional(),
+      })
+    )
+    .min(1, "Dataset must contain at least one incident")
+    .max(500, "Dataset cannot contain more than 500 incidents"),
+});
+
 export const updateIncidentSchema = z.object({
   title: z.string().trim().min(5).optional(),
   service: z.string().trim().min(2).optional(),

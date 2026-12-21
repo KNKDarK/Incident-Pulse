@@ -3,6 +3,7 @@ import { Activity, Plus, Search, AlertTriangle } from "lucide-react";
 import { getIncidents, getStats, createIncident } from "./api/incidents";
 import { StatusBadge, SeverityBadge } from "./components/Badges";
 import CreateIncidentModal from "./components/CreateIncidentModal";
+import DeveloperTools from "./components/DeveloperTools";
 import IncidentDetail from "./pages/IncidentDetail";
 import "./index.css";
 
@@ -88,6 +89,8 @@ export default function App() {
                 <strong>{stats.byStatus?.Resolved || 0}</strong>
               </div>
             </section>
+
+            <DeveloperTools onImported={loadData} />
 
             <section className="filters card">
               <div className="search-box">

@@ -81,6 +81,29 @@ export const createIncident = async (req, res, next) => {
   }
 };
 
+export const importIncidents = async (req, res, next) => {
+  try {
+    const incidents = await Incident.insertMany(
+      req.body.incidents.map(({ status = "Investigating", ...incident }) => ({
+        ...incident,
+        status,
+        timeline: [
+          {
+            message: status === "Investigating"
+              ? "Incident opened and initial investigation started."
+              : `Incident imported with status ${status}.`,
+            status,
+            author: incident.owner,
+          },
+        ],
+      }))
+    );
+    res.status(201).json({ imported: incidents.length });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const updateIncident = async (req, res, next) => {
   try {
     const incident = await Incident.findById(req.params.id);

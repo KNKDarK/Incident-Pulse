@@ -93,6 +93,48 @@ test("POST /api/incidents accepts valid data and creates the initial timeline en
   assert.equal(response.body.timeline[0].author, "On-call");
 });
 
+test("POST /api/incidents/import appends a validated dataset", async () => {
+  const response = await request(app)
+    .post("/api/incidents/import")
+    .send({
+      incidents: [
+        validIncident(),
+        validIncident({
+          title: "Search latency",
+          service: "search",
+          severity: "P2",
+          status: "Resolved",
+          description: "Search requests are taking too long.",
+          owner: "Search team",
+        }),
+      ],
+    });
+
+  assert.equal(response.status, 201);
+  assert.deepEqual(response.body, { imported: 2 });
+  const imported = await request(app).get("/api/incidents");
+  assert.equal(imported.body.length, 2);
+  const searchIncident = imported.body.find((incident) => incident.title === "Search latency");
+  assert.equal(searchIncident.timeline[0].author, "Search team");
+  assert.equal(searchIncident.timeline[0].message, "Incident imported with status Resolved.");
+  assert.equal(searchIncident.status, "Resolved");
+});
+
+test("POST /api/incidents/import rejects the whole dataset when a row is invalid", async () => {
+  const response = await request(app)
+    .post("/api/incidents/import")
+    .send({
+      incidents: [
+        validIncident(),
+        validIncident({ title: "Bad", severity: "P0" }),
+      ],
+    });
+
+  assert.equal(response.status, 400);
+  const incidents = await request(app).get("/api/incidents");
+  assert.equal(incidents.body.length, 0);
+});
+
 test("POST /api/incidents rejects missing and invalid fields with Zod details", async () => {
   const missing = await request(app).post("/api/incidents").send({});
   assert.equal(missing.status, 400);

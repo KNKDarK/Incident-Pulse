@@ -10,6 +10,8 @@ IncidentPulse is a practical incident and postmortem tracker for DevOps teams. I
 
 - **Dashboard statistics:** Shows total incidents, open incidents, active P1 incidents, and status counts, aggregated by the API.
 - **Search and filters:** Search incident titles, services, and owners; filter by status and severity. The API also supports an exact service filter.
+- **Dataset import:** Developers can append incident records from CSV or Excel (`.xlsx`) files on the dashboard. Files require `title`, `service`, `description`, and `owner` columns; `severity` defaults to P3 and `status` defaults to Investigating. Imports are limited to 500 rows and 5 MB.
+- **Bug reports:** The dashboard includes an email link to report issues to `knkssmk@gmail.com`.
 - **Incident lifecycle:** Create and view incidents in the UI; the REST API supports create, read, partial update, and delete operations.
 - **Validation:** Request bodies are validated with Zod before persistence; Mongoose schemas also enforce required fields, enums, defaults, and timestamps.
 - **Timeline updates:** Add a message, author, and status to an incident timeline. Creating an incident adds an initial timeline entry.
@@ -82,12 +84,15 @@ Incident management endpoints are under `/api/incidents`.
 | `GET` | `/api/incidents` | List incidents; accepts `status`, `severity`, `service`, and `q` query parameters. |
 | `GET` | `/api/incidents/:id` | Get one incident by MongoDB ID. |
 | `POST` | `/api/incidents` | Create an incident and its initial timeline entry. |
+| `POST` | `/api/incidents/import` | Append a validated dataset using `{ "incidents": [...] }`. Imports accept up to 500 records. |
 | `PATCH` | `/api/incidents/:id` | Partially update incident fields or postmortem data. |
 | `POST` | `/api/incidents/:id/timeline` | Add a timeline update and optionally change status. |
 | `DELETE` | `/api/incidents/:id` | Delete an incident. |
 | `POST` | `/api/webhooks/alert` | Ingest an alert as an incident. |
 
 The `q` parameter searches title, service, and owner using a case-insensitive match. Status and severity filters match their respective incident fields.
+
+The dashboard's developer tools append imported records; they do not erase existing incidents. The bug-report link opens the user's default email application. This app currently has no authentication, so do not expose its developer tools or API publicly without adding access controls.
 
 ## 5. Setup and Installation
 
