@@ -1,0 +1,8 @@
+﻿Timestamp (local),Area,Command / Action,Result,Details / Evidence
+2026-12-21,Server automated tests,"cd server; npm test","PASS (12/12)","Node test runner + supertest + mongodb-memory-server. Suites included: health, filters/stats, create/import/update/timeline/delete, malformed JSON/invalid ID handling (400), webhook auth/validation/ingest."
+2026-12-21,Client automated tests,"cd client; npm test -- --run","PASS (18/18, 5 files)","Vitest + Testing Library. Suites included: dashboard render/filters, create incident modal, incident detail actions, developer tools import/report link, datasetImport parser/normalizer."
+2026-12-21,BUG-004 reproduction (before fix),"Probe: GET /api/incidents?q=[ (supertest against app with in-memory MongoDB)","FAIL / reproduced (HTTP 500)","Response: 500 {""error"":""Regular expression is invalid: missing terminating ] for character class""}. Cause: unescaped user input passed to Mongo $regex in server/src/controllers/incidentController.js."
+2026-12-21,BUG-004 fix applied,"Code change: escapeRegex() added and used for q filter in getIncidents()","Applied","File: server/src/controllers/incidentController.js. Search query is now escaped before $regex; behavior becomes literal-text match."
+2026-12-21,BUG-004 post-fix verification,"cd server; npm test","PASS (12/12)","Server suite still passes after fix. TC-026 / BUG-004 recorded in Test-Cases.csv and Bug-Reports.csv."
+2026-12-21,BUG-004 post-fix evidence,"Post-fix screenshot uploaded by tester (EVID-005)","Uploaded","Screenshot confirms search fix for GET /api/incidents?q=[ no longer returns 500. Copied into repo as docs/qa/evidence/05-post-fix-search-regex.png (source: docs/screenshots/Screenshot 2026-12-21 163205.png)."
+
