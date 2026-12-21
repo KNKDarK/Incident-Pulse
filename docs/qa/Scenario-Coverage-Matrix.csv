@@ -1,0 +1,9 @@
+﻿Scenario Area,Required Coverage,Test Case IDs,Status,Coverage Notes
+Install / onboarding,Setup/install/configuration works for a new developer,"TC-001, TC-002, TC-003",Covered,"Covers backend/frontend install and env setup from README/.env.example. Live MongoDB Atlas connectivity not executed in this pass."
+Repo understanding,Can understand project purpose/structure/endpoints/flows,"TC-004, TC-005, TC-006",Covered,"README, route map, and UI flow mapping verified against source."
+File/function,Individual functions behave as intended,"TC-007, TC-008, TC-009, TC-010",Covered,"Includes controller behavior (timeline/resolve) and dataset parsing/validation functions."
+Cross-file/module,End-to-end flow across UI/API/data layers,"TC-011, TC-012, TC-013, TC-014",Covered,"Covers import UI->API, filters UI->API, webhook->DB, timeline->postmortem state."
+Dependencies,Dependency setup and dependency health,"TC-015, TC-016, TC-017",Partially covered,"Manifests and test execution verified; npm audit not executed (blocked/no captured evidence)."
+Follow-ups,User can complete follow-up actions and recover/retry,"TC-018, TC-019, TC-020",Covered,"Postmortem action item add/toggle and import retry after validation error."
+Accuracy vs. source,Behavior matches source-of-truth/data/docs,"TC-021, TC-022, TC-023",Partially covered,"Stats and duration math match source; README/import accept-type mismatch found (BUG-002)."
+Error recovery,Invalid input/errors handled gracefully,"TC-024, TC-025, TC-026",Covered,"Malformed JSON and invalid IDs return 400; regex-search crash reproduced and fixed (BUG-004)."

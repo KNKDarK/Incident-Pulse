@@ -1,5 +1,7 @@
 ﻿import Incident from "../models/Incident.js";
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const getIncidents = async (req, res, next) => {
   try {
     const { status, severity, service, q } = req.query;
@@ -9,10 +11,11 @@ export const getIncidents = async (req, res, next) => {
     if (severity) filter.severity = severity;
     if (service) filter.service = service.toLowerCase();
     if (q) {
+      const safeQuery = escapeRegex(String(q));
       filter.$or = [
-        { title: { $regex: q, $options: "i" } },
-        { service: { $regex: q, $options: "i" } },
-        { owner: { $regex: q, $options: "i" } },
+        { title: { $regex: safeQuery, $options: "i" } },
+        { service: { $regex: safeQuery, $options: "i" } },
+        { owner: { $regex: safeQuery, $options: "i" } },
       ];
     }
 
