@@ -54,8 +54,13 @@ describe("dataset import parsing", () => {
 
   it("reads the first worksheet from an Excel upload", async () => {
     readXlsxFile.mockResolvedValue([
-      ["title", "service", "description", "owner"],
-      ["Search latency", "search", "Slow requests observed.", "Search team"],
+      {
+        sheet: "Data",
+        data: [
+          ["title", "service", "description", "owner"],
+          ["Search latency", "search", "Slow requests observed.", "Search team"],
+        ],
+      },
     ]);
 
     await expect(parseIncidentDataset({ name: "incidents.xlsx", size: 100 }))

@@ -90,6 +90,9 @@ export async function parseIncidentDataset(file) {
 
   const rows = extension === "csv"
     ? parseCsvRows(await file.text())
-    : await readXlsxFile(file);
+    : (await readXlsxFile(file))[0]?.data;
+  if (!Array.isArray(rows)) {
+    throw new Error("The Excel file does not contain a readable worksheet.");
+  }
   return normalizeIncidentRows(rows);
 }
