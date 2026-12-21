@@ -8,6 +8,8 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+dotenv.config();
+
 const app = express();
 
 app.use(
@@ -30,7 +32,6 @@ app.use(errorHandler);
 export default app;
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  dotenv.config();
   const PORT = process.env.PORT || 5000;
 
   connectDB()

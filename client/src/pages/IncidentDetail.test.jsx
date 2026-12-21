@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import IncidentDetail from './IncidentDetail'
-import { addTimelineUpdate } from '../api/incidents'
+import { addTimelineUpdate, updateIncident, deleteIncident } from '../api/incidents'
 
 vi.mock('../api/incidents', () => ({
   addTimelineUpdate: vi.fn(),
@@ -70,5 +70,74 @@ describe('IncidentDetail', () => {
       status: 'Resolved',
     }))
     expect(onUpdated).toHaveBeenCalledWith(updated)
+  })
+
+  it.each(['add', 'toggle'])('shows an error when an action-item %s request fails', async (action) => {
+    const user = userEvent.setup()
+    updateIncident.mockRejectedValue(new Error('Action item update failed'))
+    const { container } = render(
+      <IncidentDetail
+        incident={{
+          _id: 'incident-2',
+          title: 'Search latency',
+          service: 'search',
+          severity: 'P2',
+          status: 'Investigating',
+          description: 'Search requests are delayed.',
+          owner: 'Alex',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          timeline: [],
+          postmortem: {
+            rootCause: '',
+            actionItems: action === 'toggle' ? [{ task: 'Review alerts', done: false }] : [],
+          },
+        }}
+        onBack={vi.fn()}
+        onUpdated={vi.fn()}
+        onDeleted={vi.fn()}
+      />,
+    )
+
+    if (action === 'add') {
+      await user.type(screen.getByPlaceholderText('New action item...'), 'Review alerts')
+      await user.click(container.querySelector('.inline-add button'))
+    } else {
+      await user.click(screen.getByRole('checkbox'))
+    }
+
+    expect(await screen.findByText('Action item update failed')).toBeInTheDocument()
+  })
+
+  it('shows an error when deleting an incident fails', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    deleteIncident.mockRejectedValue(new Error('Delete failed'))
+
+    render(
+      <IncidentDetail
+        incident={{
+          _id: 'incident-3',
+          title: 'Search latency',
+          service: 'search',
+          severity: 'P2',
+          status: 'Investigating',
+          description: 'Search requests are delayed.',
+          owner: 'Alex',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          timeline: [],
+          postmortem: { rootCause: '', actionItems: [] },
+        }}
+        onBack={vi.fn()}
+        onUpdated={vi.fn()}
+        onDeleted={vi.fn()}
+      />,
+    )
+
+    try {
+      await user.click(screen.getByRole('button', { name: /Delete/ }))
+      expect(await screen.findByText('Delete failed')).toBeInTheDocument()
+    } finally {
+      confirm.mockRestore()
+    }
   })
 })

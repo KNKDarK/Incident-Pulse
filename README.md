@@ -27,54 +27,53 @@ IncidentPulse is a practical incident and postmortem tracker for DevOps teams. I
 | Mongoose | MongoDB models, schema validation, and queries. |
 | Zod | Request validation for incident, update, and timeline payloads. |
 | lucide-react | Icons in the client interface. |
-| Code0 VS Code Extension | AI development assistant used during implementation; it is not a runtime dependency. |
+| Vitest and Node.js test runner | Client and server test suites. |
 
 ## 4. Application Architecture
 
 ```text
 Incident-Pulse/
 ├── client/
-│   ├── public/
-│   │   ├── favicon.svg
-│   ├── src/
-│   │   ├── api/incidents.js
-│   │   ├── components/
-│   │   │   ├── Badges.jsx
-│   │   │   └── CreateIncidentModal.jsx
-│   │   ├── pages/IncidentDetail.jsx
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .gitignore
-│   ├── eslint.config.js
-│   ├── index.html
-│   ├── package-lock.json
+│   ├── public/favicon.svg
 │   ├── package.json
-│   └── vite.config.js
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── api/incidents.js
+│       ├── components/Badges.jsx
+│       ├── components/CreateIncidentModal.jsx
+│       ├── components/CreateIncidentModal.test.jsx
+│       ├── pages/IncidentDetail.jsx
+│       ├── pages/IncidentDetail.test.jsx
+│       ├── App.jsx
+│       ├── App.test.jsx
+│       ├── App.css
+│       ├── index.css
+│       ├── main.jsx
+│       └── test/setup.js
 ├── server/
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
 │   ├── src/
 │   │   ├── config/db.js
 │   │   ├── controllers/incidentController.js
-│   │   ├── middleware/
-│   │   │   ├── errorHandler.js
-│   │   │   └── validate.js
+│   │   ├── controllers/webhookController.js
+│   │   ├── middleware/errorHandler.js
+│   │   ├── middleware/validate.js
 │   │   ├── models/Incident.js
 │   │   ├── routes/incidents.js
+│   │   ├── routes/webhooks.js
 │   │   ├── app.js
 │   │   └── seed.js
-│   ├── .env.example
-│   ├── package-lock.json
-│   └── package.json
+│   └── test/incidents.test.js
 ├── .gitignore
 └── README.md
 ```
 
-`docs/` is not present in the repository yet; create it when adding the submission screenshots listed below.
-
 ### REST API
 
-All incident endpoints are under `/api/incidents`.
+Incident management endpoints are under `/api/incidents`.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -86,19 +85,13 @@ All incident endpoints are under `/api/incidents`.
 | `PATCH` | `/api/incidents/:id` | Partially update incident fields or postmortem data. |
 | `POST` | `/api/incidents/:id/timeline` | Add a timeline update and optionally change status. |
 | `DELETE` | `/api/incidents/:id` | Delete an incident. |
+| `POST` | `/api/webhooks/alert` | Ingest an alert as an incident. |
 
 The `q` parameter searches title, service, and owner using a case-insensitive match. Status and severity filters match their respective incident fields.
 
 ## 5. Setup and Installation
 
-1. Clone the public repository:
-
-   ```sh
-   git clone <your-public-repository-url>
-   cd Incident-Pulse
-   ```
-
-2. Install backend dependencies and create the local environment file:
+1. From the repository root, install backend dependencies and create the local environment file:
 
    ```sh
    cd server
@@ -108,9 +101,9 @@ The `q` parameter searches title, service, and owner using a case-insensitive ma
 
    In Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-3. Edit `server/.env` and replace `your_mongodb_connection_string` with a MongoDB connection string. For MongoDB Atlas, configure the database user and network access so the development machine can connect. Keep the real `.env` private; it is excluded from Git.
+2. Set `MONGO_URI` in `server/.env` to a MongoDB connection string. For MongoDB Atlas, configure database access and network access for the development machine. `PORT` and `CLIENT_ORIGIN` can also be set there; the server defaults to port `5000` and the client origin `http://localhost:5173`. Keep the local environment file private; it is excluded from Git.
 
-4. In a separate terminal, install frontend dependencies:
+3. In a separate terminal, install frontend dependencies:
 
    ```sh
    cd client
@@ -147,27 +140,19 @@ The database must be reachable using the configured `MONGO_URI`.
 
    Vite serves the client at `http://localhost:5173` by default.
 
-## 7. Screenshots
+## 7. Verification
 
-Add these screenshots under `docs/` before submission:
+Run the backend tests from `server/`:
 
-- `docs/dashboard.png` — dashboard and incident list
-- `docs/create-modal.png` — create incident modal
-- `docs/detail-timeline.png` — incident detail and timeline
-- `docs/postmortem.png` — root cause and action items
+```sh
+npm test
+```
 
-## 8. AI Development Experience
+The backend tests use an in-memory MongoDB instance and do not connect to the configured database.
 
-I used the Code0 VS Code Extension as an AI development assistant while building IncidentPulse, using it to support implementation and iteration. I independently checked the resulting work against the source code and requirements, including validating client imports with the Vite production build and checking the API routes and validation schemas. AI suggestions were treated as drafts: I reviewed the changes and verified them with the project tooling rather than relying on generated output alone.
+Run the frontend tests and production build from `client/`:
 
-Before submitting, update this section if needed so it accurately describes your own development process and verification.
-
-## 9. Code0 Task Notes
-
-Replace the placeholders with three to five specific tasks you personally worked on. Include what Code0 contributed, how you independently verified the work, and the final outcome.
-
-| Task | How Code0 Helped | Independent Verification | Final Outcome |
-| --- | --- | --- | --- |
-| `[Task 1: describe the task]` | `[Describe the specific assistance]` | `[Describe the checks you personally ran]` | `[Describe the verified result]` |
-| `[Task 2: describe the task]` | `[Describe the specific assistance]` | `[Describe the checks you personally ran]` | `[Describe the verified result]` |
-| `[Task 3: describe the task]` | `[Describe the specific assistance]` | `[Describe the checks you personally ran]` | `[Describe the verified result]` |
+```sh
+npm test
+npm run build
+```

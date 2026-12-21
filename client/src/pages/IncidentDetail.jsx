@@ -51,31 +51,46 @@ export default function IncidentDetail({ incident, onBack, onUpdated, onDeleted 
 
   const handleAddActionItem = async () => {
     if (!newTask.trim()) return;
-    const items = [
-      ...(incident.postmortem?.actionItems || []),
-      { task: newTask.trim(), done: false },
-    ];
-    const updated = await updateIncident(incident._id, {
-      postmortem: { rootCause, actionItems: items },
-    });
-    setNewTask("");
-    onUpdated(updated);
+    setError("");
+    try {
+      const items = [
+        ...(incident.postmortem?.actionItems || []),
+        { task: newTask.trim(), done: false },
+      ];
+      const updated = await updateIncident(incident._id, {
+        postmortem: { rootCause, actionItems: items },
+      });
+      setNewTask("");
+      onUpdated(updated);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleToggleItem = async (idx) => {
-    const items = (incident.postmortem?.actionItems || []).map((item, i) =>
-      i === idx ? { task: item.task, done: !item.done } : { task: item.task, done: item.done }
-    );
-    const updated = await updateIncident(incident._id, {
-      postmortem: { rootCause, actionItems: items },
-    });
-    onUpdated(updated);
+    setError("");
+    try {
+      const items = (incident.postmortem?.actionItems || []).map((item, i) =>
+        i === idx ? { task: item.task, done: !item.done } : { task: item.task, done: item.done }
+      );
+      const updated = await updateIncident(incident._id, {
+        postmortem: { rootCause, actionItems: items },
+      });
+      onUpdated(updated);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleDelete = async () => {
     if (!confirm("Delete this incident permanently?")) return;
-    await deleteIncident(incident._id);
-    onDeleted(incident._id);
+    setError("");
+    try {
+      await deleteIncident(incident._id);
+      onDeleted(incident._id);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
